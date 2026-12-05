@@ -117,7 +117,8 @@ the plot grows with the pane. Segments are colored by the US EPA 24h breakpoints
 (9 / 35.4 / 55.4 / 125.4 / 225.4 µg/m³) with those two reference lines and a legend; the
 curve refreshes within one state poll (~10 s) when a new sample is recorded, without a click.
 If a live read misses the 4-second deadline, the panel shows the last recorded sample with a
-timeout notice instead of staying on “Reading…”. The panel polls only while the page is visible.
+timeout notice instead of staying on “Reading…”. The panel polls only while the page and the
+pane are both visible; closing the tab stops it, and collapsing the sidebar pauses it.
 
 ## Tools
 

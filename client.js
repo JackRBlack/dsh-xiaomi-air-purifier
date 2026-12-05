@@ -471,6 +471,8 @@ window.__ModuleLoader__.load({
       const [notice, setNotice] = useState(null)
       const mounted = useRef(true)
       const lastCount = useRef(null)
+      const rootRef = useRef(null)
+      const visibleRef = useRef(true)
 
       useEffect(() => {
         mounted.current = true
@@ -501,12 +503,32 @@ window.__ModuleLoader__.load({
 
       useEffect(() => { readState(); readHistory(range) }, [readState, readHistory, range])
 
+      // Collapsing the sidebar, switching to another right-sidebar tab, or
+      // hiding the pane leaves the component mounted in some layouts. Use the
+      // pane's intersection to stop polling when it is not actually visible.
+      useEffect(() => {
+        const element = rootRef.current
+        if (!element || typeof IntersectionObserver === 'undefined') return undefined
+        let last = true
+        const observer = new IntersectionObserver((entries) => {
+          const next = entries.some((entry) => entry.isIntersecting)
+          if (next && !last) {
+            readState()
+            readHistory(range)
+          }
+          last = next
+          visibleRef.current = next
+        }, { threshold: 0.01 })
+        observer.observe(element)
+        return () => observer.disconnect()
+      }, [readState, readHistory, range])
+
       useEffect(() => {
         const stateTimer = setInterval(() => {
-          if (document.visibilityState === 'visible') readState()
+          if (document.visibilityState === 'visible' && visibleRef.current) readState()
         }, 10000)
         const historyTimer = setInterval(() => {
-          if (document.visibilityState === 'visible') readHistory(range)
+          if (document.visibilityState === 'visible' && visibleRef.current) readHistory(range)
         }, 60000)
         return () => { clearInterval(stateTimer); clearInterval(historyTimer) }
       }, [readState, readHistory, range])
@@ -623,7 +645,7 @@ window.__ModuleLoader__.load({
       const updatedTitle = updatedAt ? new Date(updatedAt).toLocaleString() : ''
       const updatedPrefix = snapshot?.stale ? t('staleAt') : t('updatedAt')
 
-      return h('div', { style: S.root, 'data-testid': 'purifier-panel' },
+      return h('div', { ref: rootRef, style: S.root, 'data-testid': 'purifier-panel' },
         h('div', { style: S.between },
           h('div', { style: { display: 'flex', flexDirection: 'column', gap: '1px', minWidth: 0 } },
             h('div', { style: S.row },
