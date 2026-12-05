@@ -913,7 +913,7 @@ export async function apply(ctx, rawConfig) {
       // Public, read-only build marker: lets a diagnostic request tell whether
       // the running Host has loaded the current panel routes.
       if (pathname === '/xiaomi-air-purifier/version' && req.method === 'GET') {
-        sendJson(res, 200, { ok: true, value: { version: '0.3.0' } })
+        sendJson(res, 200, { ok: true, value: { version: '0.3.1' } })
         return
       }
       if (req.method !== 'POST') {

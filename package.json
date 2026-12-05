@@ -1,6 +1,6 @@
 {
   "name": "dsh-xiaomi-air-purifier",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Control and monitor a Xiaomi air purifier over the local miIO protocol, with a right-sidebar panel, fan-level history, a read-only model probe, and a deadband feedback controller. No cloud account.",
   "keywords": [
     "dsh",
