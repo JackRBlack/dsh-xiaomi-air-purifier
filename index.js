@@ -278,11 +278,18 @@ export async function apply(ctx, rawConfig) {
 
   async function readLive() {
     const dev = await device()
+    let timer = null
     try {
-      return await readState(dev)
+      // A hard deadline above the protocol's own retries: if the cached client
+      // is wedged, drop it instead of letting every later panel/timer request
+      // queue behind one stuck read.
+      return await Promise.race([
+        readState(dev),
+        new Promise((_, reject) => {
+          timer = setTimeout(() => reject(Object.assign(new Error('device read exceeded 5s'), { code: 'TIMEOUT' })), 5000)
+        }),
+      ])
     } catch (error) {
-      // A wedged socket should not poison every later request: drop the cached
-      // client so the next call starts a fresh handshake.
       if (error && error.code === 'TIMEOUT') {
         try { dev.close() } catch {}
         if (client === dev) {
@@ -291,6 +298,8 @@ export async function apply(ctx, rawConfig) {
         }
       }
       throw error
+    } finally {
+      if (timer) clearTimeout(timer)
     }
   }
 
