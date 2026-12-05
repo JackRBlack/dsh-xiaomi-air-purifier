@@ -1,5 +1,7 @@
 # Xiaomi air purifier for DeepSeek Harness
 
+English | [中文](README.zh.md)
+
 A local-first DSH plugin for Xiaomi air purifiers that speak the **miIO** protocol.
 It talks UDP/54321 directly to the device — no Xiaomi account, no cloud, no MQTT bridge.
 
@@ -10,6 +12,10 @@ It talks UDP/54321 directly to the device — no Xiaomi account, no cloud, no MQ
 - History: opt-in background sampling into a local JSONL log, with statistics and bucketing.
 - Automatic control: a deadband controller with asymmetric steps, slope prediction and a
   steady-state lock that chases a PM2.5 target from below.
+
+![Panel preview](assets/screenshot-panel-en.png)
+
+<sub>Preview with representative data; the surrounding DSH chrome is omitted.</sub>
 
 ## Requirements
 

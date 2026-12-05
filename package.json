@@ -46,8 +46,10 @@
     "locale/*.json",
     "docs",
     "assets",
+    "screenshots.json",
     "icon.svg",
     "README.md",
+    "README.zh.md",
     "LICENSE"
   ],
   "engines": {
