@@ -22,6 +22,8 @@ window.__ModuleLoader__.load({
         guideDesc: '实时状态、PM2.5 曲线与开关/模式/档位',
         title: '空气净化器',
         refresh: '刷新',
+        updatedAt: '更新于',
+        staleAt: '缓存于',
         loading: '读取中…',
         staleNotice: '设备响应超时，显示最近一次采样',
         offline: '设备离线',
@@ -80,6 +82,8 @@ window.__ModuleLoader__.load({
         guideDesc: 'Live values, PM2.5 chart, power/mode/fan controls',
         title: 'Air purifier',
         refresh: 'Refresh',
+        updatedAt: 'Updated',
+        staleAt: 'Cached',
         loading: 'Reading…',
         staleNotice: 'Device timed out; showing the last sample',
         offline: 'Device offline',
@@ -612,13 +616,22 @@ window.__ModuleLoader__.load({
       const power = state?.power
       const level = state?.level
       const isFavorite = state?.mode === 2
+      const updatedAt = state?.ts ?? snapshot?.lastSample?.ts ?? null
+      const updatedLabel = updatedAt
+        ? new Date(updatedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })
+        : '—'
+      const updatedTitle = updatedAt ? new Date(updatedAt).toLocaleString() : ''
+      const updatedPrefix = snapshot?.stale ? t('staleAt') : t('updatedAt')
 
       return h('div', { style: S.root, 'data-testid': 'purifier-panel' },
         h('div', { style: S.between },
-          h('div', { style: S.row },
-            h('span', { style: { ...S.dot, background: power === 1 ? color.success : color.tertiary } }),
-            h('span', { style: { fontWeight: 600, fontSize: '13px' } }, t('title')),
-            state ? h('span', { style: S.hint }, state.modeName ? modeLabel(t, state.mode) : '') : null,
+          h('div', { style: { display: 'flex', flexDirection: 'column', gap: '1px', minWidth: 0 } },
+            h('div', { style: S.row },
+              h('span', { style: { ...S.dot, background: power === 1 ? color.success : color.tertiary } }),
+              h('span', { style: { fontWeight: 600, fontSize: '13px' } }, t('title')),
+              state ? h('span', { style: S.hint }, state.modeName ? modeLabel(t, state.mode) : '') : null,
+            ),
+            h('span', { style: S.hint, title: updatedTitle }, `${updatedPrefix} ${updatedLabel}`),
           ),
           h('div', { style: S.row },
             notice ? h('span', { style: { ...S.hint, color: color.success } }, notice) : null,
