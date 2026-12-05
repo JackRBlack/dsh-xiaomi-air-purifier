@@ -48,11 +48,10 @@
 在 DSH 的 **插件** 页面选择 **Add plugin** 并指向本目录；或用命令行：
 
 ```bash
-# GitHub 源码（未发布 npm 时可用）
 dsh plugin add github:JackRBlack/dsh-xiaomi-air-purifier
-# npm 发布后
-dsh plugin add dsh-xiaomi-air-purifier
 ```
+
+本插件以公开 GitHub 仓库 + Release tarball 分发，不需要 npm 账号或 npm 包。
 
 ## 配置
 
