@@ -110,6 +110,13 @@ const AUTO_SCHEMA = {
   },
 }
 
+/** Recorder interval is kept on a 5-minute grid, with a 5-minute floor. */
+function normalizeRecorderMinutes(value) {
+  const number = Number(value)
+  if (!Number.isFinite(number)) return 10
+  return Math.min(1440, Math.max(5, Math.round(number / 5) * 5))
+}
+
 function normalizeConfig(raw) {
   const config = raw && typeof raw === 'object' ? raw : {}
   return {
@@ -234,6 +241,7 @@ export async function apply(ctx, rawConfig) {
     enabled: config.sampleMinutes > 0,
     minutes: config.sampleMinutes > 0 ? config.sampleMinutes : 10,
   })
+  recorder.minutes = normalizeRecorderMinutes(recorder.minutes)
   let client = null
   let clientKey = ''
   let sampling = false
@@ -347,7 +355,7 @@ export async function apply(ctx, rawConfig) {
       recordTimer = null
     }
     if (!recorder.enabled) return
-    const minutes = Math.max(1, Math.min(1440, Number(recorder.minutes) || 10))
+    const minutes = normalizeRecorderMinutes(recorder.minutes)
     recordTimer = ctx.interval(async () => {
       try {
         await sampleOnce()
@@ -450,7 +458,7 @@ export async function apply(ctx, rawConfig) {
     return {
       state,
       auto: publicAuto(auto),
-      recorder: { enabled: Boolean(recorder.enabled), minutes: Number(recorder.minutes) || 10 },
+      recorder: { enabled: Boolean(recorder.enabled), minutes: normalizeRecorderMinutes(recorder.minutes) },
       sampleCount: rows.length,
       lastSample: rows.at(-1) ?? null,
     }
@@ -489,11 +497,11 @@ export async function apply(ctx, rawConfig) {
     if (args.minutes !== undefined) {
       const minutes = Number(args.minutes)
       if (!Number.isFinite(minutes) || minutes < 1 || minutes > 1440) throw new Error('minutes must be 1-1440.')
-      recorder.minutes = Math.round(minutes)
+      recorder.minutes = normalizeRecorderMinutes(minutes)
     }
     await writeJson('record.json', recorder)
     applyRecorder()
-    return { enabled: Boolean(recorder.enabled), minutes: Number(recorder.minutes) || 10 }
+    return { enabled: Boolean(recorder.enabled), minutes: normalizeRecorderMinutes(recorder.minutes) }
   }
 
   const register = (definition) => ctx.tools.register(definition)

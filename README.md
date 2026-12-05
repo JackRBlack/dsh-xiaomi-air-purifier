@@ -110,8 +110,8 @@ It shows the current PM2.5/temperature/humidity cards, mode, the **actual** fan 
 rpm, filter life, and the automatic-control card. Automatic control is collapsed to a switch
 while off; enabling it reveals target/deadband steppers, switches the purifier to favorite,
 and runs one immediate decision tick. The chart card carries the recorder switch and its
-interval at its footer; enabling it records a first sample immediately and then at that
-interval. The
+interval at its footer (5-minute steps, minimum 5 minutes); enabling it records a first
+sample immediately and then at that interval. The
 PM2.5 curve covers 6/24/72 hours, shades powered periods, and keeps a fixed type size while
 the plot grows with the pane. Segments are colored by the US EPA 24h breakpoints
 (9 / 35.4 / 55.4 / 125.4 / 225.4 µg/m³) with those two reference lines and a legend; the

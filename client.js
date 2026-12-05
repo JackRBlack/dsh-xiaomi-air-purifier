@@ -407,7 +407,7 @@ window.__ModuleLoader__.load({
     // Recorder controls sit at the bottom of the chart card so the chart keeps
     // a single title row.
     function RecorderRow({ t, record, busy, onToggle, onMinutes }) {
-      const minutes = record?.minutes ?? 10
+      const minutes = Math.max(5, Math.round((record?.minutes ?? 10) / 5) * 5)
       return h('div', {
         style: {
           ...S.between, marginTop: '8px', paddingTop: '6px',
@@ -423,9 +423,9 @@ window.__ModuleLoader__.load({
           h('button', {
             type: 'button',
             'data-testid': 'record-minutes-down',
-            style: { ...S.button, ...((busy || minutes <= 1) ? S.disabled : {}) },
-            disabled: Boolean(busy) || minutes <= 1,
-            onClick: () => onMinutes(Math.max(1, minutes - 5)),
+            style: { ...S.button, ...((busy || minutes <= 5) ? S.disabled : {}) },
+            disabled: Boolean(busy) || minutes <= 5,
+            onClick: () => onMinutes(Math.max(5, minutes - 5)),
           }, '−'),
           h('span', { style: { minWidth: '30px', textAlign: 'center', fontWeight: 600 } },
             `${minutes}${t('minutes')}`),
