@@ -23,6 +23,7 @@ window.__ModuleLoader__.load({
         title: '空气净化器',
         refresh: '刷新',
         loading: '读取中…',
+        staleNotice: '设备响应超时，显示最近一次采样',
         offline: '设备离线',
         retry: '重试',
         powerOn: '开机',
@@ -80,6 +81,7 @@ window.__ModuleLoader__.load({
         title: 'Air purifier',
         refresh: 'Refresh',
         loading: 'Reading…',
+        staleNotice: 'Device timed out; showing the last sample',
         offline: 'Device offline',
         retry: 'Retry',
         powerOn: 'Turn on',
@@ -216,7 +218,7 @@ window.__ModuleLoader__.load({
 
     async function call(endpoint, body) {
       const controller = new AbortController()
-      const timer = setTimeout(() => controller.abort(), 12000)
+      const timer = setTimeout(() => controller.abort(), 10000)
       try {
         const response = await fetch(`xiaomi-air-purifier/${endpoint}`, {
           method: 'POST',
@@ -237,7 +239,7 @@ window.__ModuleLoader__.load({
         }
         return payload.value
       } catch (error) {
-        if (error?.name === 'AbortError') throw new Error('request timed out')
+        if (error?.name === 'AbortError') throw new Error(`${endpoint} timed out`)
         throw error
       } finally {
         clearTimeout(timer)
@@ -476,7 +478,7 @@ window.__ModuleLoader__.load({
           const value = await call('state')
           if (!mounted.current) return
           setSnapshot(value)
-          setError(null)
+          setError(value.stale ? t('staleNotice') : null)
         } catch (caught) {
           if (mounted.current) setError(String(caught.message || caught))
         } finally {

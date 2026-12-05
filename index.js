@@ -278,7 +278,20 @@ export async function apply(ctx, rawConfig) {
 
   async function readLive() {
     const dev = await device()
-    return readState(dev)
+    try {
+      return await readState(dev)
+    } catch (error) {
+      // A wedged socket should not poison every later request: drop the cached
+      // client so the next call starts a fresh handshake.
+      if (error && error.code === 'TIMEOUT') {
+        try { dev.close() } catch {}
+        if (client === dev) {
+          client = null
+          clientKey = ''
+        }
+      }
+      throw error
+    }
   }
 
   async function record(sample) {
@@ -880,6 +893,14 @@ export async function apply(ctx, rawConfig) {
       }
     }
 
+    const withDeadline = (promise, ms, message) => new Promise((resolve, reject) => {
+      const timer = setTimeout(() => reject(new Error(message)), ms)
+      promise.then(
+        (value) => { clearTimeout(timer); resolve(value) },
+        (error) => { clearTimeout(timer); reject(error) },
+      )
+    })
+
     const handler = async (req, res) => {
       const pathname = new URL(req.url || '/', 'http://localhost').pathname
       // Public, read-only build marker: lets a diagnostic request tell whether
@@ -911,7 +932,35 @@ export async function apply(ctx, rawConfig) {
 
       try {
         if (pathname === '/xiaomi-air-purifier/state') {
-          sendJson(res, 200, { ok: true, value: await panelState() })
+          try {
+            const value = await withDeadline(panelState(), 4000, 'device did not respond within 4s')
+            sendJson(res, 200, { ok: true, value })
+          } catch (error) {
+            // Keep the last recorded sample usable instead of leaving the panel
+            // on a generic client-side timeout.
+            const rows = await readAllSamples().catch(() => [])
+            const last = rows.at(-1) ?? null
+            const state = last
+              ? {
+                ...last,
+                modeName: MODE_NAMES[last.mode] ?? null,
+                errors: last.error ? [last.error] : [],
+                stale: true,
+              }
+              : null
+            sendJson(res, 200, {
+              ok: true,
+              value: {
+                state,
+                auto: publicAuto(auto),
+                recorder: { enabled: Boolean(recorder.enabled), minutes: normalizeRecorderMinutes(recorder.minutes) },
+                sampleCount: rows.length,
+                lastSample: last,
+                stale: true,
+                error: String(error.message ?? error),
+              },
+            })
+          }
           return
         }
         if (pathname === '/xiaomi-air-purifier/history') {
