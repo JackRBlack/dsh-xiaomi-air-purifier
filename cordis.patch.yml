@@ -1,0 +1,8 @@
+- insert:
+    - id: xiaomi-air-purifier
+      name: dsh-xiaomi-air-purifier
+      config:
+        host: ''
+        port: 54321
+        tokenRef: XIAOMI_AIRPURIFIER_TOKEN
+        sampleMinutes: 0

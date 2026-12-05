@@ -1,0 +1,56 @@
+{
+  "name": "dsh-xiaomi-air-purifier",
+  "version": "0.3.0",
+  "description": "Control and monitor a Xiaomi air purifier over the local miIO protocol, with a right-sidebar panel, fan-level history, a read-only model probe, and a deadband feedback controller. No cloud account.",
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "xiaomi",
+    "miio",
+    "air-purifier",
+    "smart-home"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/JackRBlack/dsh-xiaomi-air-purifier.git"
+  },
+  "homepage": "https://github.com/JackRBlack/dsh-xiaomi-air-purifier#readme",
+  "bugs": {
+    "url": "https://github.com/JackRBlack/dsh-xiaomi-air-purifier/issues"
+  },
+  "type": "module",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-sidebar-right"
+      ]
+    }
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "lib",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "docs",
+    "assets",
+    "icon.svg",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "dsh": ">=0.2.2-rc.5"
+  }
+}

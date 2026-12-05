@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="Xiaomi air purifier plugin icon">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0f766e"/>
+      <stop offset="1" stop-color="#2dd4bf"/>
+    </linearGradient>
+    <linearGradient id="body" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#e6fffb"/>
+    </linearGradient>
+    <linearGradient id="leaf" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#a7f3d0"/>
+      <stop offset="1" stop-color="#34d399"/>
+    </linearGradient>
+  </defs>
+  <rect width="256" height="256" rx="56" fill="url(#bg)"/>
+  <circle cx="128" cy="128" r="92" fill="#ffffff" opacity="0.08"/>
+  <rect x="76" y="46" width="104" height="164" rx="22" fill="url(#body)"/>
+  <rect x="76" y="46" width="104" height="164" rx="22" fill="none" stroke="#0f766e" stroke-opacity="0.18" stroke-width="2"/>
+  <circle cx="128" cy="76" r="15" fill="#0f766e" opacity="0.88"/>
+  <circle cx="128" cy="76" r="6" fill="#a7f3d0"/>
+  <g stroke="#0f766e" stroke-opacity="0.34" stroke-width="5" stroke-linecap="round">
+    <line x1="98" y1="108" x2="158" y2="108"/>
+    <line x1="98" y1="126" x2="158" y2="126"/>
+    <line x1="98" y1="144" x2="158" y2="144"/>
+    <line x1="98" y1="162" x2="158" y2="162"/>
+    <line x1="98" y1="180" x2="140" y2="180"/>
+  </g>
+  <path d="M186 96c14 2 24 12 26 26" fill="none" stroke="#ccfbf1" stroke-width="7" stroke-linecap="round" opacity="0.85"/>
+  <path d="M192 72c20 3 35 18 38 38" fill="none" stroke="#99f6e4" stroke-width="7" stroke-linecap="round" opacity="0.6"/>
+  <path d="M40 168c14-18 32-26 54-24-4 22-18 36-38 40-8 2-14-6-16-16z" fill="url(#leaf)" opacity="0.95"/>
+  <path d="M48 178c14-10 28-16 42-18" fill="none" stroke="#065f46" stroke-width="3" stroke-linecap="round" opacity="0.55"/>
+</svg>

@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Xiaomi air purifier",
+    "description": "Read and control a Xiaomi air purifier over the local network, with a right-sidebar panel (live values, PM2.5 chart, power/mode/fan controls), history, and a deadband controller. No Xiaomi cloud account is involved.",
+    "detail": "docs/DETAIL.md"
+  }
+}
