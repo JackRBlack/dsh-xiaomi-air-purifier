@@ -59,9 +59,12 @@ it; never add it to a write path.
 
 ## Install
 
-From the DSH **Plugins** page use **Add plugin** and pick this directory, or from a CLI install:
+From the DSH **Plugins** page use **Add plugin** and pick this directory. From a CLI install:
 
 ```bash
+# GitHub source (works without an npm release)
+dsh plugin add github:JackRBlack/dsh-xiaomi-air-purifier
+# once the npm package is published
 dsh plugin add dsh-xiaomi-air-purifier
 ```
 
