@@ -245,7 +245,6 @@ export async function apply(ctx, rawConfig) {
   let client = null
   let clientKey = ''
   let sampling = false
-  let recordTimer = null
 
   const logger = ctx.logger ?? console
 
@@ -370,21 +369,21 @@ export async function apply(ctx, rawConfig) {
     }
   }
 
-  /** (Re)install the background recorder timer from `recorder`. */
-  function applyRecorder() {
-    if (recordTimer) {
-      try { recordTimer() } catch {}
-      recordTimer = null
-    }
-    if (!recorder.enabled) return
-    const minutes = normalizeRecorderMinutes(recorder.minutes)
-    recordTimer = ctx.interval(async () => {
+  /** One-minute watchdog; records when the last sample is older than the configured interval. */
+  function startRecorderWatchdog() {
+    ctx.interval(async () => {
+      if (!recorder.enabled || sampling) return
       try {
+        const rows = await readAllSamples()
+        const last = rows.at(-1)
+        const minutes = normalizeRecorderMinutes(recorder.minutes)
+        const age = last ? Date.now() - Date.parse(last.ts) : Number.POSITIVE_INFINITY
+        if (Number.isFinite(age) && age < minutes * 60 * 1000 - 5000) return
         await sampleOnce()
       } catch (error) {
         logger.warn?.(`[xiaomi-air-purifier] recording failed: ${error.message}`)
       }
-    }, minutes * 60 * 1000)
+    }, 60 * 1000)
   }
 
   /** Shared by the tool and the right-sidebar panel. */
@@ -522,7 +521,6 @@ export async function apply(ctx, rawConfig) {
       recorder.minutes = normalizeRecorderMinutes(minutes)
     }
     await writeJson('record.json', recorder)
-    applyRecorder()
     return { enabled: Boolean(recorder.enabled), minutes: normalizeRecorderMinutes(recorder.minutes) }
   }
 
@@ -1027,7 +1025,7 @@ export async function apply(ctx, rawConfig) {
   // Recording and automatic control are independent clocks: recording keeps
   // the history, while the controller reads the device on its own schedule even
   // when recording is off or set to an hourly interval.
-  applyRecorder()
+  startRecorderWatchdog()
   ctx.interval(async () => {
     if (!auto.enabled) return
     try {
