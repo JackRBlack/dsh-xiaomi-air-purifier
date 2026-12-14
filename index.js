@@ -908,33 +908,39 @@ export async function apply(ctx, rawConfig) {
       )
     })
 
-    const handler = async (req, res) => {
+    const handler = async (req, res, peer) => {
       const pathname = new URL(req.url || '/', 'http://localhost').pathname
       // Public, read-only build marker: lets a diagnostic request tell whether
       // the running Host has loaded the current panel routes.
       if (pathname === '/xiaomi-air-purifier/version' && req.method === 'GET') {
-        sendJson(res, 200, { ok: true, value: { version: '0.3.1' } })
+        sendJson(res, 200, { ok: true, value: { version: '0.3.2' } })
         return
       }
       if (req.method !== 'POST') {
         sendJson(res, 405, { ok: false, error: { code: 'METHOD', message: 'POST only' } })
         return
       }
-      if (!connection || typeof connection.admit !== 'function') {
-        sendJson(res, 503, { ok: false, error: { code: 'NO_AUTH', message: 'browser authentication is unavailable' } })
-        return
-      }
-      let admission
-      try {
-        admission = await connection.admit(req)
-      } catch {
-        sendJson(res, 401, { ok: false, error: { code: 'UNAUTHORIZED', message: 'not signed in' } })
-        return
-      }
-      if (!admission || admission.rejection) {
-        const status = Number(admission?.rejection) || 401
-        sendJson(res, status, { ok: false, error: { code: 'UNAUTHORIZED', message: 'request was rejected' } })
-        return
+      // Newer DSH (>= 0.2.2-rc.2) admits the route before invoking the handler
+      // and passes the admitted Peer as the third argument; re-authenticating
+      // inside the handler is no longer allowed. Older releases pass no Peer,
+      // so keep the direct admission only as a fallback for those versions.
+      if (!peer) {
+        if (!connection || typeof connection.admit !== 'function') {
+          sendJson(res, 503, { ok: false, error: { code: 'NO_AUTH', message: 'browser authentication is unavailable' } })
+          return
+        }
+        let admission
+        try {
+          admission = await connection.admit(req)
+        } catch {
+          sendJson(res, 401, { ok: false, error: { code: 'UNAUTHORIZED', message: 'not signed in' } })
+          return
+        }
+        if (!admission || admission.rejection) {
+          const status = Number(admission?.rejection) || 401
+          sendJson(res, status, { ok: false, error: { code: 'UNAUTHORIZED', message: 'request was rejected' } })
+          return
+        }
       }
 
       try {
@@ -1016,8 +1022,16 @@ export async function apply(ctx, rawConfig) {
       }
     }
 
+    // The version marker stays reachable without credentials; every data and
+    // control route requires an authenticated Peer (WebServer default).
+    const routeAuth = (request) => (
+      request && request.url && request.url.pathname === '/xiaomi-air-purifier/version'
+        ? 'anonymous'
+        : 'required'
+    )
+
     webCtx.effect(
-      () => server.register({ kind: 'prefix', path: '/xiaomi-air-purifier', handler }),
+      () => server.register({ kind: 'prefix', path: '/xiaomi-air-purifier', auth: routeAuth, handler }),
       'xiaomi-air-purifier: panel routes',
     )
   })
